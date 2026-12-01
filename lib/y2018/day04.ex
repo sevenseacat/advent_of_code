@@ -40,7 +40,7 @@ defmodule Y2018.Day04 do
   defp nap_minutes(naps) do
     naps
     |> Enum.reduce([], fn {start_time, end_time}, acc ->
-      (Enum.to_list(end_time.minute..start_time.minute) |> tl) ++ acc
+      (Enum.to_list(end_time.minute..start_time.minute//-1) |> tl) ++ acc
     end)
     |> Enum.sort()
   end

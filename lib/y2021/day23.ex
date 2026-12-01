@@ -1,6 +1,8 @@
 defmodule Y2021.Day23 do
   use Advent.Day, no: 23
 
+  import Advent, only: [range: 2]
+
   def parts(positions) do
     get_optimal_result({positions, 0})
   end
@@ -93,8 +95,8 @@ defmodule Y2021.Day23 do
       end
 
     hallway_moves =
-      (Enum.take_while(x..0, fn x -> Map.get(positions, {x, 0}) == nil end) ++
-         Enum.take_while(x..10, fn x -> Map.get(positions, {x, 0}) == nil end))
+      (Enum.take_while(x..0//-1, fn x -> Map.get(positions, {x, 0}) == nil end) ++
+         Enum.take_while(x..10//1, fn x -> Map.get(positions, {x, 0}) == nil end))
       |> Enum.filter(fn x -> !Enum.member?([2, 4, 6, 8], x) end)
       |> Enum.map(fn new_x ->
         distance = abs(new_x - x) + y
@@ -122,7 +124,7 @@ defmodule Y2021.Day23 do
   end
 
   defp blocking_other?(positions, {{x, y}, type}) do
-    Enum.any?((y + 1)..4, fn num ->
+    Enum.any?((y + 1)..4//1, fn num ->
       Map.get(positions, {x, num}, type) != type
     end)
   end
@@ -158,7 +160,7 @@ defmodule Y2021.Day23 do
   defp go_to_hallway(path, {_x, y}) when y == 0 or y == 1, do: path
 
   defp go_to_hallway(path, {x, y}) do
-    Enum.reduce((y - 1)..1, path, fn new_y, acc -> [{x, new_y} | acc] end)
+    Enum.reduce((y - 1)..1//-1, path, fn new_y, acc -> [{x, new_y} | acc] end)
   end
 
   defp go_to_home_column(path, {x, 0}, home_column) do
@@ -170,7 +172,7 @@ defmodule Y2021.Day23 do
   end
 
   defp go_to_home_column(path, {x, _y}, home_column) do
-    Enum.reduce(x..home_column, path, fn new_x, acc -> [{new_x, 0} | acc] end)
+    Enum.reduce(range(x, home_column), path, fn new_x, acc -> [{new_x, 0} | acc] end)
   end
 
   # The deepest home value that doesn't have something in it - works for

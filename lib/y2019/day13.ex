@@ -80,9 +80,9 @@ defmodule Y2019.Day13 do
   defp to_tile(3), do: "_"
   defp to_tile(4), do: "o"
 
+  defp compare(a, a), do: 0
   defp compare(a, b) when a < b, do: 1
   defp compare(a, b) when a > b, do: -1
-  defp compare(a, a), do: 0
 
   def part1_verify, do: input() |> Intcode.from_string() |> part1()
   def part2_verify, do: input() |> Intcode.from_string() |> part2() |> elem(1)

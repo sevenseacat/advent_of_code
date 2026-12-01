@@ -1,6 +1,8 @@
 defmodule Y2022.Day14 do
   use Advent.Day, no: 14
 
+  import Advent, only: [range: 2]
+
   @sand_source {0, 500}
 
   def part1(input) do
@@ -72,7 +74,7 @@ defmodule Y2022.Day14 do
     [from_col, from_row] = String.split(from, ",", parts: 2) |> Enum.map(&String.to_integer/1)
     [to_col, to_row] = String.split(to, ",", parts: 2) |> Enum.map(&String.to_integer/1)
 
-    for(row <- from_row..to_row, col <- from_col..to_col, do: {row, col})
+    for(row <- range(from_row, to_row), col <- range(from_col, to_col), do: {row, col})
     |> MapSet.new()
     |> MapSet.union(rock_set)
   end

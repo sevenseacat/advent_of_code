@@ -17,7 +17,7 @@ defmodule Y2019.Day11 do
     {{{min_x, _}, _}, {{max_x, _}, _}} = Enum.min_max_by(canvas, fn {{x, _}, _} -> x end)
     {{{_, min_y}, _}, {{_, max_y}, _}} = Enum.min_max_by(canvas, fn {{_, y}, _} -> y end)
 
-    for y <- max_y..min_y, x <- min_x..max_x do
+    for y <- max_y..min_y//-1, x <- min_x..max_x do
       Map.get(canvas, {x, y}, 0)
     end
     |> Enum.chunk_every(max_x - min_x + 1)

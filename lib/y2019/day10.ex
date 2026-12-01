@@ -1,6 +1,8 @@
 defmodule Y2019.Day10 do
   use Advent.Day, no: 10
 
+  import Advent, only: [range: 2]
+
   def part1(set) do
     set
     |> Enum.map(fn coord -> {coord, seen_count(set, coord)} end)
@@ -78,13 +80,13 @@ defmodule Y2019.Day10 do
       case x2 - x1 do
         # Asymptote - points are straight up/down the line
         0 ->
-          Enum.map(y1..y2, fn y -> {x1, y} end)
+          Enum.map(range(y1, y2), fn y -> {x1, y} end)
 
         # Sloping line - iterate over the x coords, calculate y coords, filter out non-integers
         m ->
           m = (y2 - y1) / m
 
-          Enum.map(x1..x2, fn x ->
+          Enum.map(range(x1, x2), fn x ->
             y = m * (x - x1) + y1
             {x, y}
           end)

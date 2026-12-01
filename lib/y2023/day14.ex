@@ -2,6 +2,7 @@ defmodule Y2023.Day14 do
   use Advent.Day, no: 14
 
   alias Advent.PathGrid
+  import Advent, only: [range: 2]
 
   def part1(%{graph: graph, units: units}) do
     max_coord = PathGrid.size(graph)
@@ -93,7 +94,7 @@ defmodule Y2023.Day14 do
 
   defp do_roll(unit, graph, actual_value, end_value, direction, max_coord) do
     # IO.puts("=== rolling #{inspect(unit)}")
-    range = first_value(actual_value, end_value)..end_value
+    range = range(first_value(actual_value, end_value), end_value)
 
     new_value =
       Enum.reduce_while(range, nil, fn value, _ ->

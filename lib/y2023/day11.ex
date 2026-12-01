@@ -1,6 +1,7 @@
 defmodule Y2023.Day11 do
   use Advent.Day, no: 11
   alias Advent.Grid
+  import Advent, only: [range: 2]
 
   def parts({_grid, units, empty}, offset \\ 2) do
     units
@@ -15,7 +16,7 @@ defmodule Y2023.Day11 do
   end
 
   defp distance(from, to, empty, offset) do
-    abs(from - to) + Enum.count(from..to, &MapSet.member?(empty, &1)) * (offset - 1)
+    abs(from - to) + Enum.count(range(from, to), &MapSet.member?(empty, &1)) * (offset - 1)
   end
 
   def parse_input(input) do

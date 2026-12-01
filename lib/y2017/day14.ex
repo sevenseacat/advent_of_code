@@ -12,7 +12,7 @@ defmodule Y2017.Day14 do
   29
   """
   def part1(input \\ @puzzle_input, size) do
-    (size - 1)..0
+    (size - 1)..0//-1
     |> Enum.to_list()
     |> Stream.map(&calculate_hash(input, &1))
     |> Enum.map(&to_bits(&1, div(size, 4)))

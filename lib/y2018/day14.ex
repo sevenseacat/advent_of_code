@@ -91,7 +91,7 @@ defmodule Y2018.Day14 do
   end
 
   defp read_string(recipes, from, to) do
-    Enum.reduce(from..to, "", fn index, acc ->
+    Enum.reduce(from..to//-1, "", fn index, acc ->
       "#{:array.get(index, recipes)}" <> acc
     end)
   end

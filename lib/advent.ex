@@ -62,4 +62,7 @@ defmodule Advent do
     IO.puts("#{label}: #{t}ms")
     result
   end
+
+  def range(from, to) when from < to, do: from..to//1
+  def range(from, to) when from >= to, do: from..to//-1
 end

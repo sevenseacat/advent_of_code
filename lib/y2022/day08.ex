@@ -36,10 +36,10 @@ defmodule Y2022.Day08 do
   end
 
   def scenic_score({{row, col}, treehouse}, map, {max_row, max_col}) do
-    up = Enum.map((row - 1)..1, &{&1, col})
-    down = Enum.map((row + 1)..max_row, &{&1, col})
-    left = Enum.map((col - 1)..1, &{row, &1})
-    right = Enum.map((col + 1)..max_col, &{row, &1})
+    up = Enum.map((row - 1)..1//-1, &{&1, col})
+    down = Enum.map((row + 1)..max_row//1, &{&1, col})
+    left = Enum.map((col - 1)..1//-1, &{row, &1})
+    right = Enum.map((col + 1)..max_col//1, &{row, &1})
 
     [up, down, left, right]
     |> Enum.map(fn direction ->
