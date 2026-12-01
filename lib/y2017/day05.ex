@@ -29,26 +29,30 @@ defmodule Y2017.Day05 do
   end
 
   @doc """
-  iex> Day05.next_jump(:array.from_list([0, 3, 0, 1, -3]), 0, &Day05.add_one/1)
-  {:array.from_list([1, 3, 0, 1, -3]), 0}
+  iex> Day05.next_jump(:array.from_list([0, 3, 0, 1, -3]), 0, &Day05.add_one/1) |> Day05.to_list()
+  {[1, 3, 0, 1, -3], 0}
 
-  iex> Day05.next_jump(:array.from_list([1, 3, 0, 1, -3]), 0, &Day05.add_one/1)
-  {:array.from_list([2, 3, 0, 1, -3]), 1}
+  iex> Day05.next_jump(:array.from_list([1, 3, 0, 1, -3]), 0, &Day05.add_one/1) |> Day05.to_list()
+  {[2, 3, 0, 1, -3], 1}
 
-  iex> Day05.next_jump(:array.from_list([2, 3, 0, 1, -3]), 1, &Day05.add_one/1)
-  {:array.from_list([2, 4, 0, 1, -3]), 4}
+  iex> Day05.next_jump(:array.from_list([2, 3, 0, 1, -3]), 1, &Day05.add_one/1) |> Day05.to_list()
+  {[2, 4, 0, 1, -3], 4}
 
-  iex> Day05.next_jump(:array.from_list([2, 4, 0, 1, -3]), 4, &Day05.add_one/1)
-  {:array.from_list([2, 4, 0, 1, -2]), 1}
+  iex> Day05.next_jump(:array.from_list([2, 4, 0, 1, -3]), 4, &Day05.add_one/1) |> Day05.to_list()
+  {[2, 4, 0, 1, -2], 1}
 
-  iex> Day05.next_jump(:array.from_list([2, 4, 0, 1, -2]), 1, &Day05.add_one/1)
-  {:array.from_list([2, 5, 0, 1, -2]), 5}
+  iex> Day05.next_jump(:array.from_list([2, 4, 0, 1, -2]), 1, &Day05.add_one/1) |> Day05.to_list()
+  {[2, 5, 0, 1, -2], 5}
   """
   def next_jump(input, position, fun) do
     move = :array.get(position, input)
     new_input = :array.set(position, fun.(move), input)
 
     {new_input, position + move}
+  end
+
+  def to_list({array, position}) do
+    {:array.to_list(array), position}
   end
 
   def add_one(move), do: move + 1

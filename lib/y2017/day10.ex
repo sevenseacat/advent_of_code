@@ -75,21 +75,21 @@ defmodule Y2017.Day10 do
   @doc """
   List, position, skip size, lengths.
 
-  iex> Day10.knot({:array.from_list([0, 1, 2, 3, 4]), 0, 0, [3, 4, 1, 5]})
-  {:array.from_list([2, 1, 0, 3, 4]), 3, 1, [4, 1, 5]}
+  iex> Day10.knot({:array.from_list([0, 1, 2, 3, 4]), 0, 0, [3, 4, 1, 5]}) |> Day10.to_list()
+  {[2, 1, 0, 3, 4], 3, 1, [4, 1, 5]}
 
-  iex> Day10.knot({:array.from_list([2, 1, 0, 3, 4]), 3, 1, [4, 1, 5]})
-  {:array.from_list([4, 3, 0, 1, 2]), 3, 2, [1, 5]}
+  iex> Day10.knot({:array.from_list([2, 1, 0, 3, 4]), 3, 1, [4, 1, 5]}) |> Day10.to_list()
+  {[4, 3, 0, 1, 2], 3, 2, [1, 5]}
 
-  iex> Day10.knot({:array.from_list([4, 3, 0, 1, 2]), 3, 2, [1, 5]})
-  {:array.from_list([4, 3, 0, 1, 2]), 1, 3, [5]}
+  iex> Day10.knot({:array.from_list([4, 3, 0, 1, 2]), 3, 2, [1, 5]}) |> Day10.to_list()
+  {[4, 3, 0, 1, 2], 1, 3, [5]}
 
-  iex> Day10.knot({:array.from_list([4, 3, 0, 1, 2]), 1, 3, [5]})
-  {:array.from_list([3, 4, 2, 1, 0]), 4, 4, []}
+  iex> Day10.knot({:array.from_list([4, 3, 0, 1, 2]), 1, 3, [5]}) |> Day10.to_list()
+  {[3, 4, 2, 1, 0], 4, 4, []}
 
   The ignore case
-  iex> Day10.knot({:array.from_list([4, 3, 0, 1, 2]), 1, 3, [6]})
-  {:array.from_list([4, 3, 0, 1, 2]), 1, 3, []}
+  iex> Day10.knot({:array.from_list([4, 3, 0, 1, 2]), 1, 3, [6]}) |> Day10.to_list()
+  {[4, 3, 0, 1, 2], 1, 3, []}
   """
   def knot({list, position, skip_size, [length | lengths]}) do
     list_length = :array.size(list)
@@ -101,6 +101,10 @@ defmodule Y2017.Day10 do
 
       {new_list, rem(new_position + skip_size, list_length), skip_size + 1, lengths}
     end
+  end
+
+  def to_list({array, position, skip_size, lengths}) do
+    {:array.to_list(array), position, skip_size, lengths}
   end
 
   @doc """
