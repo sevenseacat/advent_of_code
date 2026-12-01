@@ -28,7 +28,7 @@ defmodule Advent.MixProject do
       {:nx, "~> 0.10.0"},
       {:exla, "~> 0.9"},
       {:seg_seg, "~> 1.0"},
-      {:dantzig, github: "Pascal736/dantzig", branch: "add-variable-type-support"}
+      {:dantzig, github: "tmbb/dantzig"}
     ]
   end
 end
