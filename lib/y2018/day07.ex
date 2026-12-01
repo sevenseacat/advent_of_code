@@ -103,7 +103,7 @@ defmodule Y2018.Day07 do
   end
 
   defp ready_for_work?(%{doing: doing, wait: wait}) do
-    doing == nil || (doing != nil && wait - 1 == 0)
+    doing == nil || wait - 1 == 0
   end
 
   defp do_part1(input, letter, seen) do

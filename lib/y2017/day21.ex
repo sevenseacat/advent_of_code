@@ -25,7 +25,7 @@ defmodule Y2017.Day21 do
 
     grid
     # https://stackoverflow.com/a/43062529/560215
-    |> Enum.map(&for <<x::binary-size(chunk_size) <- &1>>, do: x)
+    |> Enum.map(&for <<x::binary-size(^chunk_size) <- &1>>, do: x)
     |> Enum.chunk_every(chunk_size)
     |> Enum.flat_map(&Advent.transpose/1)
   end

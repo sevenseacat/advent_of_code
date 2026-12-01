@@ -79,7 +79,7 @@ defmodule Y2018.Day22 do
     to_tools = valid_tools(to_soil)
 
     # https://kmrakibulislam.wordpress.com/2015/10/25/find-common-items-in-two-lists-in-elixir/
-    [tool] = from_tools -- from_tools -- to_tools
+    [tool] = from_tools -- (from_tools -- to_tools)
 
     graph
     |> Graph.add_edge({from_x, from_y, tool}, {to_x, to_y, tool}, weight: 1)

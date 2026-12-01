@@ -54,7 +54,7 @@ defmodule Advent do
 
   def common_elements([one | rest]) do
     two = common_elements(rest)
-    one -- one -- two
+    one -- (one -- two)
   end
 
   def time(label \\ "time", func) do

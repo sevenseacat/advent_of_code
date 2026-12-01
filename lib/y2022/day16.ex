@@ -121,7 +121,9 @@ defmodule Y2022.Day16 do
           # What would be the optimal valves to aim for? The closest but the ones that
           # have the highest flow
           state.openable
-          |> Enum.map(fn valve -> {valve, Map.get(paths, [Enum.at(state.at, turn), valve.id])} end)
+          |> Enum.map(fn valve ->
+            {valve, Map.get(paths, [Enum.at(state.at, turn), valve.id])}
+          end)
           |> Enum.sort_by(fn {valve, path} -> div(valve.flow, length(path)) end, :desc)
           # Trial and error decided this number - 2 didn't come up with the right answer, 3 did
           |> Enum.take(3)

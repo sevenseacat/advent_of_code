@@ -1,8 +1,6 @@
 defmodule Y2015.Day07 do
   use Advent.Day, no: 7
 
-  require Bitwise
-
   @doc """
   iex> Day07.part1("123 -> x\\n456 -> y\\nx AND y -> d\\nx OR y -> e\\nx LSHIFT 2 -> f\\n
   ...>y RSHIFT 2 -> g\\nNOT x -> h\\nNOT y -> i")

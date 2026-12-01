@@ -26,10 +26,10 @@ defmodule Y2021.Day10 do
   end
 
   @doc """
-  iex> Day10.to_p2_score('])}>')
+  iex> Day10.to_p2_score(~c"])}>")
   294
 
-  iex> Day10.to_p2_score('}}]])})]')
+  iex> Day10.to_p2_score(~c"}}]])})]")
   288957
   """
   def to_p2_score(charlist) do
@@ -41,10 +41,10 @@ defmodule Y2021.Day10 do
   {:ok, nil}
 
   iex> Day10.check_syntax("[({(<(())[]>[[{[]{<()<>>")
-  {:incomplete, '}}]])})]'}
+  {:incomplete, ~c"}}]])})]"}
 
   iex> Day10.check_syntax("[(()[<>])]({[<{<<[]>>(")
-  {:incomplete, ')}>]})'}
+  {:incomplete, ~c")}>]})"}
 
   iex> Day10.check_syntax("{()()()>")
   {:corrupt, ?>}

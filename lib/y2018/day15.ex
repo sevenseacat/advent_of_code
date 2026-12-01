@@ -156,7 +156,9 @@ defmodule Y2018.Day15 do
     paths =
       unit
       |> find_enemies(units)
-      |> Enum.map(fn enemy -> best_path_between(unit.position, enemy.position, {units, graph}) end)
+      |> Enum.map(fn enemy ->
+        best_path_between(unit.position, enemy.position, {units, graph})
+      end)
       |> Enum.filter(fn path -> path != nil end)
 
     if Enum.empty?(paths) do

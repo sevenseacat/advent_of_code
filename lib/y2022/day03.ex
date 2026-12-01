@@ -36,7 +36,7 @@ defmodule Y2022.Day03 do
     %{item: to_string([common_item]), value: value}
   end
 
-  defp common_elements([a, b]), do: a -- a -- b
+  defp common_elements([a, b]), do: a -- (a -- b)
   defp common_elements([a, b | rest]), do: common_elements([a, common_elements([b | rest])])
 
   def parse_input(input) do

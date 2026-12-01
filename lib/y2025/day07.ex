@@ -17,7 +17,11 @@ defmodule Y2025.Day07 do
     |> elem(0)
     |> Enum.filter(fn {{row, _col}, _val} -> row == max_row end)
     |> Enum.sum_by(fn {_coord, val} ->
-      if val == "." do 0 else val end
+      if val == "." do
+        0
+      else
+        val
+      end
     end)
   end
 
@@ -31,7 +35,8 @@ defmodule Y2025.Day07 do
       {grid, split_count}
     else
       beams
-      |> Enum.reduce({grid, MapSet.new(), split_count}, fn {row, col}, {grid, beams, split_count} ->
+      |> Enum.reduce({grid, MapSet.new(), split_count}, fn {row, col},
+                                                           {grid, beams, split_count} ->
         current = Map.get(grid, {row, col})
         next = {row + 1, col}
 
