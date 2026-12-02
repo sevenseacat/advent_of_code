@@ -4,6 +4,10 @@
 
 My Elixir solutions for [Advent of Code](https://adventofcode.com/) (all years).
 
+> [!IMPORTANT]
+> This repository is 100% handcrafted artisanal code.
+> Any mistakes and/or dodgy techniques present were written by me, and not by any LLM.
+
 <!-- stars start -->
 <p><img src="https://img.shields.io/static/v1?label=Total&message=494%20stars&style=for-the-badge&color=green" alt="494 stars" /></p>
 <p><a href="./lib/y2026/"><img src="https://img.shields.io/static/v1?label=2026&message=4%20stars&style=for-the-badge&color=red" alt="4 stars" /></a><br />
