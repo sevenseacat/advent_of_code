@@ -27,6 +27,16 @@ defmodule Advent do
     for(y <- combinations(xs, n - 1), do: [x | y]) ++ combinations(xs, n)
   end
 
+  def cartesian([]), do: [[]]
+
+  def cartesian(lists) do
+    Enum.reduce(lists, [[]], fn current_list, acc ->
+      for prev <- acc, item <- current_list do
+        prev ++ [item]
+      end
+    end)
+  end
+
   # https://stackoverflow.com/a/42887944/560215
   def transpose(rows) do
     rows
