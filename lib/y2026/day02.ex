@@ -45,11 +45,11 @@ defmodule Y2026.Day02 do
     current_pos = Map.fetch!(path, current)
     next = Map.fetch!(flipped_path, rem(current_pos + steps, 6))
 
-    if Map.get(frequencies, next, 0) > 0 do
+    if next_count = Map.get(frequencies, next) do
       take_step(
-        Map.update!(frequencies, next, &(&1 - 1)),
+        Map.delete(frequencies, next),
         next,
-        {path, flipped_path, 6, count + steps}
+        {path, flipped_path, 6, count + steps + (next_count - 1) * 6}
       )
     else
       take_step(frequencies, current, {path, flipped_path, steps - 1, count})

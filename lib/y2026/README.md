@@ -16,6 +16,6 @@ You can check out the code yourself and run the benchmarks with `mix bench 2026`
 Name                     ips        average  deviation         median         99th %
 day 01, part 1        2.31 K      433.53 μs    ±10.83%      413.33 μs      535.12 μs
 day 01, part 2        2.38 K      419.90 μs     ±8.93%      407.71 μs      517.47 μs
-day 02, part 1        9.17 K      109.03 μs    ±17.17%      104.67 μs      182.31 μs
-day 02, part 2        3.69 K      271.11 μs    ±40.61%      269.21 μs      373.63 μs
+day 02, part 1        9.79 K      102.19 μs    ±12.07%      100.04 μs      143.42 μs
+day 02, part 2        6.16 K      162.47 μs    ±10.90%      157.54 μs      267.71 μs
 ```
