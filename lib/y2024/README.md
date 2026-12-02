@@ -2,7 +2,7 @@
 
 My Elixir solutions for [Advent of Code 2024](https://adventofcode.com/2024).
 
-<!-- stars 2024 start --><img src="https://img.shields.io/static/v1?label=2024&message=44%20stars&style=for-the-badge&color=green" alt="44 stars" /><!-- stars 2024 end -->
+<!-- stars 2024 start --><img src="https://img.shields.io/static/v1?label=2024&message=45%20stars&style=for-the-badge&color=green" alt="45 stars" /><!-- stars 2024 end -->
 
 ## Benchmarks
 
