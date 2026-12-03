@@ -3,8 +3,7 @@ defmodule Y2026.Day03 do
   alias Advent.Grid
 
   def part1({size, trees}) do
-    for row <- 1..size//1,
-        col <- 1..size//1,
+    for {row, col} <- trees,
         length <- 1..(size - row)//1,
         MapSet.member?(trees, {row, col}),
         MapSet.member?(trees, {row, col + length}),
@@ -16,23 +15,20 @@ defmodule Y2026.Day03 do
   end
 
   def part2({size, trees}) do
-    for row <- 1..size//1,
-        col <- 1..size//1,
-        col_shift <- (-col + 1)..(size - col)//1,
-        row_shift <- 1..(size - row)//1 do
-      square =
-        MapSet.new([
-          {row, col},
-          {row + row_shift, col + col_shift},
-          {row - col_shift, col + row_shift},
-          {row - col_shift + row_shift, col + row_shift + col_shift}
-        ])
+    for {row, col} <- trees, length <- 1..(size - row)//1, col_shift <- 1..length//1, reduce: 0 do
+      acc ->
+        row_shift = length - col_shift
 
-      if MapSet.subset?(square, trees), do: square
+        square =
+          [
+            {row, col},
+            {row + row_shift, col + col_shift},
+            {row + col_shift, col - row_shift},
+            {row + col_shift + row_shift, col - row_shift + col_shift}
+          ]
+
+        if Enum.all?(square, &MapSet.member?(trees, &1)), do: acc + 1, else: acc
     end
-    |> Enum.filter(& &1)
-    |> Enum.uniq()
-    |> length()
   end
 
   def parse_input(input) do
