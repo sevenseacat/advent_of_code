@@ -3,57 +3,66 @@ defmodule Y2024.Day21 do
 
   @inputs ["083A", "935A", "964A", "149A", "789A"]
 
-  @numpad_directions %{
-    ">" =>
-      MapSet.new([
-        {"1", "2"},
-        {"2", "3"},
-        {"4", "5"},
-        {"5", "6"},
-        {"7", "8"},
-        {"8", "9"},
-        {"0", "A"}
-      ]),
-    "<" =>
-      MapSet.new([
-        {"3", "2"},
-        {"2", "1"},
-        {"6", "5"},
-        {"5", "4"},
-        {"9", "8"},
-        {"8", "7"},
-        {"A", "0"}
-      ]),
-    "^" =>
-      MapSet.new([
-        {"1", "4"},
-        {"4", "7"},
-        {"0", "2"},
-        {"2", "5"},
-        {"5", "8"},
-        {"A", "3"},
-        {"3", "6"},
-        {"6", "9"}
-      ]),
-    "v" =>
-      MapSet.new([
-        {"7", "4"},
-        {"4", "1"},
-        {"8", "5"},
-        {"5", "2"},
-        {"2", "0"},
-        {"9", "6"},
-        {"6", "3"},
-        {"3", "A"}
-      ])
+  @numpad_movements %{
+    {"0", "2"} => ["^A"],
+    {"0", "8"} => ["^^^A"],
+    {"0", "A"} => [">A"],
+    {"1", "4"} => ["^A"],
+    {"1", "7"} => ["^^A"],
+    {"2", "9"} => ["^^>A", ">^^A"],
+    {"3", "5"} => ["^<A", "<^A"],
+    {"3", "7"} => ["^^<<A", "<<^^A"],
+    {"3", "A"} => ["vA"],
+    {"4", "5"} => [">A"],
+    {"4", "9"} => ["^>>A", ">>^A"],
+    {"4", "A"} => [">>vvA"],
+    {"5", "6"} => [">A"],
+    {"5", "A"} => ["vv>A", ">vvA"],
+    {"6", "4"} => ["<<A"],
+    {"6", "A"} => ["vvA"],
+    {"7", "8"} => [">A"],
+    {"7", "9"} => [">>A"],
+    {"8", "0"} => ["vvvA"],
+    {"8", "3"} => ["vv>A", ">vvA"],
+    {"8", "9"} => [">A"],
+    {"9", "3"} => ["vvA"],
+    {"9", "6"} => ["vA"],
+    {"9", "8"} => ["<A"],
+    {"9", "A"} => ["vvvA"],
+    {"A", "0"} => ["<A"],
+    {"A", "1"} => ["^<<A"],
+    {"A", "3"} => ["^A"],
+    {"A", "4"} => ["^^<<A"],
+    {"A", "7"} => ["^^^<<A"],
+    {"A", "9"} => ["^^^A"]
   }
 
-  @dpad_directions %{
-    ">" => MapSet.new([{"<", "v"}, {"v", ">"}, {"^", "A"}]),
-    "<" => MapSet.new([{"v", "<"}, {">", "v"}, {"A", "^"}]),
-    "^" => MapSet.new([{"v", "^"}, {">", "A"}]),
-    "v" => MapSet.new([{"^", "v"}, {"A", ">"}]),
-    "" => MapSet.new([{"<", "<"}, {"v", "v"}, {">", ">"}, {"^", "^"}, {"A", "A"}])
+  @dpad_movements %{
+    {"<", "<"} => ["A"],
+    {"<", "v"} => [">A"],
+    {"<", ">"} => [">>A"],
+    {"<", "^"} => [">^A"],
+    {"<", "A"} => [">>^A"],
+    {"v", "v"} => ["A"],
+    {"v", "<"} => ["<A"],
+    {"v", ">"} => [">A"],
+    {"v", "^"} => ["^A"],
+    {"v", "A"} => ["^>A", ">^A"],
+    {">", ">"} => ["A"],
+    {">", "<"} => ["<<A"],
+    {">", "v"} => ["<A"],
+    {">", "^"} => ["<^A", "^<A"],
+    {">", "A"} => ["^A"],
+    {"^", "^"} => ["A"],
+    {"^", "v"} => ["vA"],
+    {"^", ">"} => ["v>A", ">vA"],
+    {"^", "<"} => ["v<A"],
+    {"^", "A"} => [">A"],
+    {"A", "A"} => ["A"],
+    {"A", "v"} => ["<vA", "v<A"],
+    {"A", ">"} => ["vA"],
+    {"A", "^"} => ["<A"],
+    {"A", "<"} => ["v<<A"]
   }
 
   @doc """
@@ -67,12 +76,11 @@ defmodule Y2024.Day21 do
     end)
   end
 
-  # @doc """
-  # iex> Day21.part2("update or delete me")
-  # "update or delete me"
-  # """
   # def part2(input) do
   #   input
+  #   |> Enum.sum_by(fn str ->
+  #     complexity(str, 25) |> elem(2)
+  #   end)
   # end
 
   @doc """
@@ -91,16 +99,18 @@ defmodule Y2024.Day21 do
   iex> Day21.complexity("379A")
   {64, 379, 24256}
   """
-  def complexity(value) do
+  def complexity(value, turns \\ 2) do
     {num, "A"} = Integer.parse(value)
 
-    stuff =
-      type([value], "A", numpad_directions())
-      |> type("A", dpad_directions())
-      |> type("A", dpad_directions())
+    numpad = type([value], "A", numpad_movements())
+
+    result =
+      for _i <- 1..turns, reduce: numpad do
+        acc -> type(acc, "A", dpad_movements())
+      end
 
     length =
-      stuff
+      result
       |> hd()
       |> String.length()
 
@@ -108,60 +118,29 @@ defmodule Y2024.Day21 do
   end
 
   @doc """
-  iex> Day21.type(["029A"], "A", Day21.numpad_directions())
-  ["<A^A^^>AvvvA", "<A^A^>^AvvvA", "<A^A>^^AvvvA"]
+  iex> Day21.type(["029A"], "A", Day21.numpad_movements())
+  ["<A^A^^>AvvvA", "<A^A>^^AvvvA"]
   """
   def type(strings, start, pad) do
-    g = Graph.new(vertex_identifier: & &1)
-
-    g =
-      Map.values(pad)
-      |> Enum.map(&Enum.to_list/1)
-      |> List.flatten()
-      |> Enum.reduce(g, fn {from, to}, acc ->
-        Graph.add_edge(acc, from, to)
-      end)
-
     Task.async_stream(strings, fn string ->
-      stuff =
-        (start <> string)
-        |> String.graphemes()
-        |> Enum.chunk_every(2, 1, :discard)
-        |> Enum.map(fn [a, b] ->
-          take_shortest(Graph.get_paths(g, a, b))
-        end)
-        |> Advent.cartesian()
-
-      stuff
-      |> Enum.map(fn list ->
-        list_to_moves(list, pad)
-      end)
-    end)
-    |> Enum.map(&elem(&1, 1))
-    |> List.flatten()
-    |> take_shortest(&String.length/1)
-  end
-
-  def list_to_moves(list, pad) do
-    list
-    |> Enum.map(fn sublist ->
-      sublist
+      (start <> string)
+      |> String.graphemes()
       |> Enum.chunk_every(2, 1, :discard)
       |> Enum.map(fn [a, b] ->
-        Enum.find_value(pad, fn {k, v} ->
-          if MapSet.member?(v, {a, b}), do: k
-        end)
+        Map.fetch!(pad, {a, b})
       end)
-      |> Enum.concat(["A"])
+      |> Advent.cartesian()
+      |> Enum.map(&Enum.join/1)
     end)
+    |> Enum.map(&elem(&1, 1))
+    |> take_shortest()
     |> List.flatten()
-    |> Enum.join()
   end
 
-  defp take_shortest(list, fun \\ &length/1) do
+  defp take_shortest(list_of_lists) do
     list =
-      list
-      |> Enum.map(fn i -> {i, fun.(i)} end)
+      list_of_lists
+      |> Enum.map(fn i -> {i, String.length(hd(i))} end)
       |> Enum.sort_by(&elem(&1, 1))
 
     {_, shortest} = hd(list)
@@ -170,9 +149,9 @@ defmodule Y2024.Day21 do
     |> Enum.map(&elem(&1, 0))
   end
 
-  def numpad_directions, do: @numpad_directions
-  def dpad_directions, do: @dpad_directions
+  def numpad_movements, do: @numpad_movements
+  def dpad_movements, do: @dpad_movements
 
   def part1_verify, do: part1(@inputs)
-  # def part2_verify, do: input() |> parse_input() |> part2()
+  # def part2_verify, do: part2(@inputs)
 end
