@@ -105,9 +105,8 @@ defmodule Mix.Tasks.UpdateReadmeStars do
   defp colour(star_count, max_stars) do
     case star_count / max_stars do
       1.0 -> "brightgreen"
-      x when x >= 0.8 -> "green"
-      x when x >= 0.5 -> "yellow"
-      x when x >= 0.2 -> "orange"
+      x when x >= 0.75 -> "yellow"
+      x when x >= 0.4 -> "orange"
       _ -> "red"
     end
   end

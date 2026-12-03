@@ -2,7 +2,7 @@
 
 My Elixir solutions for [Advent of Code 2019](https://adventofcode.com/2019).
 
-<!-- stars 2019 start --><img src="https://img.shields.io/static/v1?label=2019&message=41%20stars&style=for-the-badge&color=green" alt="41 stars" /><!-- stars 2019 end -->
+<!-- stars 2019 start --><img src="https://img.shields.io/static/v1?label=2019&message=41%20stars&style=for-the-badge&color=yellow" alt="41 stars" /><!-- stars 2019 end -->
 
 ## Benchmarks
 
