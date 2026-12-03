@@ -9,8 +9,8 @@ My Elixir solutions for [Advent of Code](https://adventofcode.com/) (all years).
 > Any mistakes and/or dodgy techniques present were written by me, and not by any LLM.
 
 <!-- stars start -->
-<p><img src="https://img.shields.io/static/v1?label=Total&message=495%20stars&style=for-the-badge&color=green" alt="495 stars" /></p>
-<p><a href="./lib/y2026/"><img src="https://img.shields.io/static/v1?label=2026&message=4%20stars&style=for-the-badge&color=red" alt="4 stars" /></a><br />
+<p><img src="https://img.shields.io/static/v1?label=Total&message=496%20stars&style=for-the-badge&color=green" alt="496 stars" /></p>
+<p><a href="./lib/y2026/"><img src="https://img.shields.io/static/v1?label=2026&message=5%20stars&style=for-the-badge&color=orange" alt="5 stars" /></a><br />
 <a href="./lib/y2025/"><img src="https://img.shields.io/static/v1?label=2025&message=%E2%AD%90%EF%B8%8F%2024%20stars%20%E2%AD%90%EF%B8%8F&style=for-the-badge&color=brightgreen" alt="24 stars" /></a><br />
 <a href="./lib/y2024/"><img src="https://img.shields.io/static/v1?label=2024&message=45%20stars&style=for-the-badge&color=green" alt="45 stars" /></a><br />
 <a href="./lib/y2023/"><img src="https://img.shields.io/static/v1?label=2023&message=44%20stars&style=for-the-badge&color=green" alt="44 stars" /></a><br />
