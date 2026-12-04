@@ -15,6 +15,11 @@ defmodule Mix.Tasks.Bench do
     |> Benchee.run(Advent.Day.benchee_config())
   end
 
+  def run([year, day]) do
+    apply(:"Elixir.Y#{year}.Day#{day}", :benchmarks, [])
+    |> Benchee.run(Advent.Day.benchee_config())
+  end
+
   defp all_benchmarks_for_year(year) do
     {:ok, modules} = :application.get_key(:advent, :modules)
 
