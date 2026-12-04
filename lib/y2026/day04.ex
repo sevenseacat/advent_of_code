@@ -46,18 +46,17 @@ defmodule Y2026.Day04 do
   def instructions_to_provide(string) do
     length = String.length(string)
 
-    chars =
+    constraints =
       String.graphemes(string)
       |> Enum.with_index()
       |> Enum.reject(fn {char, _index} -> char == "?" end)
 
     Enum.find(1..length, fn l ->
-      constraints =
-        Enum.reduce(chars, Map.new(), fn {char, index}, acc ->
-          Map.update(acc, rem(index, l), MapSet.new([char]), &MapSet.put(&1, char))
-        end)
-
-      Enum.all?(constraints, fn {_num, possibles} -> MapSet.size(possibles) == 1 end)
+      constraints
+      |> Enum.reduce(Map.new(), fn {char, index}, acc ->
+        Map.update(acc, rem(index, l), [char], &[char | &1])
+      end)
+      |> Enum.all?(fn {_num, possibles} -> length(Enum.uniq(possibles)) == 1 end)
     end)
   end
 
