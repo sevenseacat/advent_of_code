@@ -52,11 +52,21 @@ defmodule Y2026.Day04 do
       |> Enum.reject(fn {char, _index} -> char == "?" end)
 
     Enum.find(1..length, fn l ->
-      constraints
-      |> Enum.reduce(Map.new(), fn {char, index}, acc ->
-        Map.update(acc, rem(index, l), [char], &[char | &1])
-      end)
-      |> Enum.all?(fn {_num, possibles} -> length(Enum.uniq(possibles)) == 1 end)
+      result =
+        Enum.reduce_while(constraints, Map.new(), fn {char, index}, acc ->
+          a = rem(index, l)
+          exists = Map.get(acc, a)
+
+          # Stop when we hit the first invalid constraint - it already exists in the accumulator map
+          # with a different value than we now have
+          case exists do
+            ^char -> {:cont, acc}
+            nil -> {:cont, Map.put(acc, a, char)}
+            _ -> {:halt, :error}
+          end
+        end)
+
+      result != :error
     end)
   end
 
