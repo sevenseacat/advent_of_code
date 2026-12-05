@@ -19,8 +19,7 @@ defmodule Y2023.Day25Test do
   frs: qnr lhk lsr
   """
 
-  # Due to the random nature, sometimes its quick, sometimes its not
-  @tag :skip
+  @tag timeout: :infinity
   test "verification, part 1", do: assert(Day25.part1_verify() == 600_225)
 
   test "part1" do

@@ -9,61 +9,130 @@ defmodule Y2023.Day25 do
     # clearly see two bundles of nodes with just three lines connecting them -
     # those are the three edges that need to be removed.
     #
-    # Let's try with Karger's algorithm.
-    # It's random, but because we know what the min cut size is (how many edges
-    # need to be cut), we can run it until we get the cut we want.
+    # I tried the simpler Karger's algorithm, and it works, but because its
+    # random it can take a loooooong time to arrive at the correct answer.
+    # Let's try with the Stoer–Wagner algorithm instead.
     edges
     |> Enum.map(&{&1, 1})
-    |> karger(@min_cut_size)
-    |> Enum.product_by(&length/1)
+    |> stoer_wagner(@min_cut_size)
   end
 
-  defp karger(edges, min_cut_size) do
-    case multi_karger(edges) do
-      {_, size} when size > min_cut_size ->
-        karger(edges, min_cut_size)
+  defp stoer_wagner(edges, min_cut_size) do
+    nodes =
+      Enum.reduce(edges, MapSet.new(), fn {[a, b], _num}, acc ->
+        MapSet.put(acc, a) |> MapSet.put(b)
+      end)
 
-      {[from, to], _size} ->
-        [String.split(from, "|"), String.split(to, "|")]
+    node_count =
+      nodes
+      |> MapSet.size()
+
+    node_size =
+      run_stoer_wagner(edges, nodes, node_count, min_cut_size)
+      |> String.split("|")
+      |> length()
+
+    (node_count - node_size) * node_size
+  end
+
+  defp run_stoer_wagner(edges, nodes, node_count, min_cut_size) do
+    # dbg(edges)
+    # dbg(nodes)
+    # dbg(node_count)
+    least_connected_node = least_connected_node(edges, nodes, node_count)
+    connected_to = find_connected_to(least_connected_node, edges)
+    {edges, new_node, weight} = contract_edge(edges, least_connected_node, connected_to)
+    # dbg({new_node, weight})
+
+    if weight == min_cut_size do
+      new_node
+    else
+      nodes =
+        nodes
+        |> MapSet.delete(least_connected_node)
+        |> MapSet.delete(connected_to)
+        |> MapSet.put(new_node)
+
+      run_stoer_wagner(edges, nodes, node_count - 1, min_cut_size)
     end
   end
 
-  # Speed it up a bit by running it a bunch in parallel and taking the best answer each time
-  defp multi_karger(edges) do
-    Advent.pmap(1..System.schedulers_online(), fn _ -> do_karger(edges) end)
-    |> Enum.min_by(fn {_, size} -> size end)
+  defp least_connected_node(edges, nodes, node_count) do
+    IO.inspect(node_count)
+    # Take the first node on the first edge as the base node
+    node = hd(elem(hd(edges), 0))
+
+    connected =
+      Enum.reduce(1..(node_count - 2), MapSet.new([node]), fn _, seen ->
+        # Find the most tightly-connected node to it
+        map = Map.new()
+
+        next =
+          Enum.reduce(edges, map, fn {[a, b], size}, acc ->
+            cond do
+              MapSet.member?(seen, a) and !MapSet.member?(seen, b) ->
+                Map.put(acc, b, size)
+
+              MapSet.member?(seen, b) and !MapSet.member?(seen, a) ->
+                Map.put(acc, a, size)
+
+              true ->
+                acc
+            end
+          end)
+          |> Enum.max_by(&elem(&1, 1))
+          |> elem(0)
+
+        MapSet.put(seen, next)
+      end)
+
+    MapSet.difference(nodes, connected)
+    |> Enum.to_list()
+    |> hd()
   end
 
-  defp do_karger([edge]), do: edge
+  defp find_connected_to(node, edges) do
+    edges
+    |> Enum.filter(fn {[a, b], _size} ->
+      a == node || b == node
+    end)
+    |> Enum.max_by(fn {_edge, size} -> size end)
+    |> then(fn {[a, b], _size} ->
+      if a == node, do: b, else: a
+    end)
+  end
 
-  defp do_karger(edges) do
-    {[from, to], size} = Enum.random(edges)
-
+  defp contract_edge(edges, from, to) do
     # Steps:
     # * This edge is removed
     # * A new vertex representing the combined vertices is added
     # * All edges to the old vertices are moved to the new vertex
     # * The old vertices are removed
 
-    edges = Enum.reject(edges, &(&1 == {[from, to], size}))
+    edges =
+      Enum.reject(edges, fn {edge, _size} -> edge == [from, to] || edge == [to, from] end)
 
     {to_move, edges} =
       Enum.split_with(edges, fn {[f, t], _s} -> from == t || from == f || to == t || to == f end)
 
+    weight = Enum.sum_by(to_move, fn {_, size} -> size end)
+
     new_vertex = "#{from}|#{to}"
 
-    to_move
-    |> Enum.map(fn {[f, t], s} ->
-      if f in [from, to],
-        do: {Enum.sort([new_vertex, t]), s},
-        else: {Enum.sort([f, new_vertex]), s}
-    end)
-    |> Enum.reduce(Map.new(), fn {edge, size}, acc ->
-      Map.update(acc, edge, size, &(&1 + size))
-    end)
-    |> Enum.to_list()
-    |> Enum.concat(edges)
-    |> do_karger()
+    edges =
+      to_move
+      |> Enum.map(fn {[f, t], s} ->
+        if f in [from, to],
+          do: {Enum.sort([new_vertex, t]), s},
+          else: {Enum.sort([f, new_vertex]), s}
+      end)
+      |> Enum.reduce(Map.new(), fn {edge, size}, acc ->
+        Map.update(acc, edge, size, &(&1 + size))
+      end)
+      |> Enum.to_list()
+      |> Enum.concat(edges)
+
+    {edges, new_vertex, weight}
   end
 
   def parse_input(input) do
