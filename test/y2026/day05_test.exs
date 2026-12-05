@@ -6,10 +6,14 @@ defmodule Y2026.Day05Test do
   @sample [{:num, 9}, {:mult, 9}, {:div, 2}, {:replace, 1, 9}, :octal, :backspace]
 
   test "verification, part 1", do: assert(Day05.part1_verify() == 17661)
-  # test "verification, part 2", do: assert(Day05.part2_verify() == "update or delete me")
+  test "verification, part 2", do: assert(Day05.part2_verify() == 42_533_537)
 
   test "part1" do
     assert Day05.part1(@sample) == 4268
+  end
+
+  test "part2" do
+    assert Day05.part2(@sample) == 35_332_647
   end
 
   test "press_buttons/1" do

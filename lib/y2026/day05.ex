@@ -24,16 +24,32 @@ defmodule Y2026.Day05 do
     |> Enum.sum()
   end
 
-  # @doc """
-  # iex> Day05.part2("update or delete me")
-  # "update or delete me"
-  # """
-  # def part2(input) do
-  #   input
-  # end
+  def part2(inputs) do
+    do_press([0], inputs, MapSet.new([0]))
+    |> Enum.sum()
+  end
+
+  defp do_press([], _inputs, seen), do: seen
+
+  defp do_press(list, inputs, seen) do
+    # Try all combinations of next button press based on the current shown values
+    # Discard any values we've already seen
+    new_values =
+      Enum.flat_map(list, fn val ->
+        Enum.map(inputs, &press_button(&1, val))
+      end)
+      |> Enum.uniq()
+      |> Enum.reject(&MapSet.member?(seen, &1))
+
+    do_press(new_values, inputs, MapSet.union(seen, MapSet.new(new_values)))
+  end
 
   def press_buttons(buttons) do
-    Enum.reduce(buttons, 0, fn button, acc ->
+    Enum.reduce(buttons, 0, &press_button/2)
+  end
+
+  defp press_button(button, acc) do
+    result =
       case button do
         {:num, val} ->
           if acc == 0, do: val, else: "#{acc}#{val}" |> String.to_integer()
@@ -58,9 +74,14 @@ defmodule Y2026.Day05 do
         :backspace ->
           div(acc, 10)
       end
-    end)
+
+    if result > 9999 do
+      acc
+    else
+      result
+    end
   end
 
   def part1_verify, do: part1(@input)
-  # def part2_verify, do: input() |> part2()
+  def part2_verify, do: part2(@input)
 end
