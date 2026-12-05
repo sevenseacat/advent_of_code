@@ -60,5 +60,5 @@ day 22, part 1          0.28         3.57 s     ±0.13%         3.57 s         3
 day 22, part 2          0.28         3.62 s     ±1.69%         3.62 s         3.67 s
 day 23, part 1          3.81      262.60 ms     ±8.05%      261.90 ms      308.00 ms
 day 24, part 1         66.04       15.14 ms     ±2.96%       14.99 ms       16.51 ms
-day 25, part 1       0.00185       9.01 min     ±0.00%       9.01 min       9.01 min hahahahahahaha
+day 25, part 1       0.00281       5.93 min     ±0.00%       5.93 min       5.93 min hahahahahahaha
 ```

@@ -3,7 +3,7 @@ defmodule Y2023.Day25 do
 
   @min_cut_size 3
 
-  def part1(edges) do
+  def part1(graph, min_cut_size \\ @min_cut_size) do
     # So this is a graph, flow, minimum cut, etc. problem.
     # When I printed the graph out to a DOT diagram for my real input, I could
     # clearly see two bundles of nodes with just three lines connecting them -
@@ -12,141 +12,147 @@ defmodule Y2023.Day25 do
     # I tried the simpler Karger's algorithm, and it works, but because its
     # random it can take a loooooong time to arrive at the correct answer.
     # Let's try with the Stoer–Wagner algorithm instead.
-    edges
-    |> Enum.map(&{&1, 1})
-    |> stoer_wagner(@min_cut_size)
+    stoer_wagner(graph, min_cut_size, length(Map.keys(graph)))
   end
 
-  defp stoer_wagner(edges, min_cut_size) do
-    nodes =
-      Enum.reduce(edges, MapSet.new(), fn {[a, b], _num}, acc ->
-        MapSet.put(acc, a) |> MapSet.put(b)
-      end)
+  defp stoer_wagner(graph, min_cut_size, node_count) do
+    IO.puts(node_count - length(Map.keys(graph)))
+    # |> dbg
+    least_connected_node = least_connected_node(graph)
+    connected_to = find_connected_to(least_connected_node, graph)
 
-    node_count =
-      nodes
-      |> MapSet.size()
+    {graph, new_node, cut_size} = contract_edge(graph, connected_to, least_connected_node)
 
-    node_size =
-      run_stoer_wagner(edges, nodes, node_count, min_cut_size)
-      |> String.split("|")
-      |> length()
-
-    (node_count - node_size) * node_size
-  end
-
-  defp run_stoer_wagner(edges, nodes, node_count, min_cut_size) do
-    # dbg(edges)
-    # dbg(nodes)
-    # dbg(node_count)
-    least_connected_node = least_connected_node(edges, nodes, node_count)
-    connected_to = find_connected_to(least_connected_node, edges)
-    {edges, new_node, weight} = contract_edge(edges, least_connected_node, connected_to)
-    # dbg({new_node, weight})
-
-    if weight == min_cut_size do
-      new_node
+    if cut_size == min_cut_size do
+      length = length(String.split(new_node, "|"))
+      (node_count - length) * length
     else
-      nodes =
-        nodes
-        |> MapSet.delete(least_connected_node)
-        |> MapSet.delete(connected_to)
-        |> MapSet.put(new_node)
-
-      run_stoer_wagner(edges, nodes, node_count - 1, min_cut_size)
+      stoer_wagner(graph, min_cut_size, node_count)
     end
   end
 
-  defp least_connected_node(edges, nodes, node_count) do
-    IO.inspect(node_count)
-    # Take the first node on the first edge as the base node
-    node = hd(elem(hd(edges), 0))
-
-    connected =
-      Enum.reduce(1..(node_count - 2), MapSet.new([node]), fn _, seen ->
-        # Find the most tightly-connected node to it
-        map = Map.new()
-
-        next =
-          Enum.reduce(edges, map, fn {[a, b], size}, acc ->
-            cond do
-              MapSet.member?(seen, a) and !MapSet.member?(seen, b) ->
-                Map.put(acc, b, size)
-
-              MapSet.member?(seen, b) and !MapSet.member?(seen, a) ->
-                Map.put(acc, a, size)
-
-              true ->
-                acc
-            end
-          end)
-          |> Enum.max_by(&elem(&1, 1))
-          |> elem(0)
-
-        MapSet.put(seen, next)
-      end)
-
-    MapSet.difference(nodes, connected)
-    |> Enum.to_list()
-    |> hd()
+  defp least_connected_node(graph) do
+    node = hd(Map.keys(graph))
+    maximum_adjacency_search(graph, MapSet.new([node]))
   end
 
-  defp find_connected_to(node, edges) do
-    edges
-    |> Enum.filter(fn {[a, b], _size} ->
-      a == node || b == node
-    end)
-    |> Enum.max_by(fn {_edge, size} -> size end)
-    |> then(fn {[a, b], _size} ->
-      if a == node, do: b, else: a
-    end)
+  # Find the least connected node to any nodes that we've already seen - that's where we can make a cut
+  defp maximum_adjacency_search(graph, seen) do
+    unseen = Map.keys(graph) |> Enum.reject(&MapSet.member?(seen, &1))
+
+    if length(unseen) == 1 do
+      # Found it!
+      hd(unseen)
+    else
+      {node, _edges} =
+        graph
+        |> Map.take(unseen)
+        |> Enum.max_by(fn {_node, edges} ->
+          edges
+          |> Enum.filter(fn {e, _} -> MapSet.member?(seen, e) end)
+          |> Enum.sum_by(&elem(&1, 1))
+        end)
+
+      # IO.puts("adding #{node}")
+      # dbg(MapSet.put(seen, node))
+
+      maximum_adjacency_search(graph, MapSet.put(seen, node))
+    end
   end
 
-  defp contract_edge(edges, from, to) do
+  defp find_connected_to(node, graph) do
+    graph
+    |> Map.get(node)
+    |> Enum.max_by(fn {_to, size} -> size end)
+    |> elem(0)
+  end
+
+  def contract_edge(graph, from, to) do
+    # dbg({from, to})
+    # dbg(graph)
     # Steps:
     # * This edge is removed
     # * A new vertex representing the combined vertices is added
     # * All edges to the old vertices are moved to the new vertex
     # * The old vertices are removed
 
-    edges =
-      Enum.reject(edges, fn {edge, _size} -> edge == [from, to] || edge == [to, from] end)
+    {to_move_from, graph} = Map.pop(graph, from, [])
+    {to_move_to, graph} = Map.pop(graph, to, [])
 
-    {to_move, edges} =
-      Enum.split_with(edges, fn {[f, t], _s} -> from == t || from == f || to == t || to == f end)
+    new_node =
+      Enum.reduce(to_move_from, %{}, fn {f, weight}, acc ->
+        if f == to do
+          acc
+        else
+          Map.update(acc, f, weight, &(&1 + weight))
+        end
+      end)
 
-    weight = Enum.sum_by(to_move, fn {_, size} -> size end)
+    new_node =
+      Enum.reduce(to_move_to, new_node, fn {t, weight}, acc ->
+        if t == from do
+          acc
+        else
+          Map.update(acc, t, weight, &(&1 + weight))
+        end
+      end)
 
     new_vertex = "#{from}|#{to}"
 
-    edges =
-      to_move
-      |> Enum.map(fn {[f, t], s} ->
-        if f in [from, to],
-          do: {Enum.sort([new_vertex, t]), s},
-          else: {Enum.sort([f, new_vertex]), s}
-      end)
-      |> Enum.reduce(Map.new(), fn {edge, size}, acc ->
-        Map.update(acc, edge, size, &(&1 + size))
-      end)
-      |> Enum.to_list()
-      |> Enum.concat(edges)
+    graph =
+      Enum.reduce(graph, %{}, fn {node, edges}, acc ->
+        {f, edges} = Map.pop(edges, from, 0)
+        {t, edges} = Map.pop(edges, to, 0)
 
-    {edges, new_vertex, weight}
+        if f > 0 || t > 0 do
+          Map.put(acc, node, Map.put(edges, new_vertex, f + t))
+        else
+          Map.put(acc, node, edges)
+        end
+      end)
+
+    weight = Enum.sum_by(to_move_to, &elem(&1, 1))
+
+    graph = Map.put(graph, new_vertex, new_node)
+
+    # |> dbg
+    {graph, to, weight}
   end
 
   def parse_input(input) do
     input
     |> String.split("\n", trim: true)
-    |> Enum.reduce([], fn line, list ->
+    |> Enum.reduce(%{}, fn line, graph ->
       [from, to] = String.split(line, ": ")
       to = String.split(to, " ")
 
-      Enum.reduce(to, list, fn to, list ->
-        [[from, to] | list]
+      Enum.reduce(to, graph, fn to, graph ->
+        graph
+        |> Map.update(from, %{to => 1}, &Map.put(&1, to, 1))
+        |> Map.update(to, %{from => 1}, &Map.put(&1, from, 1))
       end)
     end)
   end
 
   def part1_verify, do: input() |> parse_input() |> part1()
+
+  def part1_sample do
+    sample = """
+    jqt: rhn xhk nvd
+    rsh: frs pzl lsr
+    xhk: hfx
+    cmg: qnr nvd lhk bvb
+    rhn: xhk bvb hfx
+    bvb: xhk hfx
+    pzl: lsr hfx nvd
+    qnr: nvd
+    ntq: jqt hfx bvb xhk
+    nvd: lhk
+    lsr: lhk
+    rzs: qnr cmg lsr rsh
+    frs: qnr lhk lsr
+    """
+
+    parse_input(sample) |> part1()
+  end
 end
