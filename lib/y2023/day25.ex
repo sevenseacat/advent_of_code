@@ -16,8 +16,6 @@ defmodule Y2023.Day25 do
   end
 
   defp stoer_wagner(graph, min_cut_size, node_count) do
-    IO.puts(node_count - length(Map.keys(graph)))
-    # |> dbg
     least_connected_node = least_connected_node(graph)
     connected_to = find_connected_to(least_connected_node, graph)
 
@@ -33,30 +31,39 @@ defmodule Y2023.Day25 do
 
   defp least_connected_node(graph) do
     node = hd(Map.keys(graph))
-    maximum_adjacency_search(graph, MapSet.new([node]))
+    seen = MapSet.new([node])
+    queue = add_neighbours_to_queue(Map.new(), graph, node, seen)
+    maximum_adjacency_search(next(queue), graph, seen)
+  end
+
+  defp add_neighbours_to_queue(queue, graph, node, seen) do
+    neighbours = Map.fetch!(graph, node)
+
+    Enum.reduce(neighbours, queue, fn {node, value}, acc ->
+      if MapSet.member?(seen, node) do
+        acc
+      else
+        Map.update(acc, node, value, &(&1 + value))
+      end
+    end)
+  end
+
+  def next(queue) when map_size(queue) == 0, do: nil
+
+  def next(queue) do
+    {node, value} = Enum.max_by(queue, fn {_node, value} -> value end)
+    {{node, value}, Map.delete(queue, node)}
   end
 
   # Find the least connected node to any nodes that we've already seen - that's where we can make a cut
-  defp maximum_adjacency_search(graph, seen) do
-    unseen = Map.keys(graph) |> Enum.reject(&MapSet.member?(seen, &1))
+  defp maximum_adjacency_search({{node, _value}, queue}, graph, seen) do
+    seen = MapSet.put(seen, node)
 
-    if length(unseen) == 1 do
-      # Found it!
-      hd(unseen)
-    else
-      {node, _edges} =
-        graph
-        |> Map.take(unseen)
-        |> Enum.max_by(fn {_node, edges} ->
-          edges
-          |> Enum.filter(fn {e, _} -> MapSet.member?(seen, e) end)
-          |> Enum.sum_by(&elem(&1, 1))
-        end)
+    queue = add_neighbours_to_queue(queue, graph, node, seen)
 
-      # IO.puts("adding #{node}")
-      # dbg(MapSet.put(seen, node))
-
-      maximum_adjacency_search(graph, MapSet.put(seen, node))
+    case next(queue) do
+      nil -> node
+      val -> maximum_adjacency_search(val, graph, seen)
     end
   end
 
@@ -68,8 +75,6 @@ defmodule Y2023.Day25 do
   end
 
   def contract_edge(graph, from, to) do
-    # dbg({from, to})
-    # dbg(graph)
     # Steps:
     # * This edge is removed
     # * A new vertex representing the combined vertices is added
@@ -112,10 +117,7 @@ defmodule Y2023.Day25 do
       end)
 
     weight = Enum.sum_by(to_move_to, &elem(&1, 1))
-
     graph = Map.put(graph, new_vertex, new_node)
-
-    # |> dbg
     {graph, to, weight}
   end
 
