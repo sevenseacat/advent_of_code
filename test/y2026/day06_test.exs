@@ -18,7 +18,7 @@ defmodule Y2026.Day06Test do
   }
 
   test "verification, part 1", do: assert(Day06.part1_verify() == 1480)
-  # test "verification, part 2", do: assert(Day06.part2_verify() == "update or delete me")
+  test "verification, part 2", do: assert(Day06.part2_verify() == {38, 37})
 
   test "parse_input/1" do
     assert Day06.parse_input(@sample_in) == @sample_out
@@ -26,6 +26,19 @@ defmodule Y2026.Day06Test do
 
   test "part1/1" do
     assert Day06.part1(@sample_out) == 6
+  end
+
+  test "part2/1" do
+    assert Day06.part2(@sample_out, %{1 => {11, 20}, 2 => {10, 22}, 3 => {12, 20}}, 7) == {12, 22}
+  end
+
+  test "reorientation_functions/1" do
+    results =
+      Day06.reorientation_functions(10)
+      |> Enum.map(& &1.({3, 4}))
+
+    assert Enum.sort(results) ==
+             Enum.sort([{3, 4}, {4, 3}, {3, 7}, {4, 8}, {8, 7}, {7, 8}, {7, 3}, {8, 4}])
   end
 
   test "to_grid/1" do

@@ -9,13 +9,10 @@ defmodule Y2026.Day06 do
     Map.fetch!(grid, {round(max / 2), round(max / 2)})
   end
 
-  # @doc """
-  # iex> Day06.part2("update or delete me")
-  # "update or delete me"
-  # """
-  # def part2(input) do
-  #   input
-  # end
+  def part2(input, known, wanted) do
+    to_grid(input)
+    |> reorient(known, wanted)
+  end
 
   def to_grid(input) do
     size = :math.sqrt(length(Map.keys(input))) |> trunc()
@@ -46,7 +43,10 @@ defmodule Y2026.Day06 do
     # {3,2}, {4,1}, {2,3}, {1,4},
     # {4,2}, {5,1}, {3,3}, {4,2}, {1,5},
     # {5,2}, ...
-    Enum.reduce(2..(size + 1), {start, seen}, fn row, state ->
+    #
+    # This is the row to use in col 2, so double it to get the row seen in the end column
+    # (otherwise you only end up with the top-left half of the grid)
+    Enum.reduce(2..(size * 2), {start, seen}, fn row, state ->
       # IO.inspect({row, 2}, label: "1")
       # IO.inspect({row + 1, 1}, label: "2")
 
@@ -61,6 +61,50 @@ defmodule Y2026.Day06 do
       end)
     end)
     |> elem(0)
+  end
+
+  defp reorient(grid, known, wanted) do
+    {size, size} = Grid.size(grid)
+
+    # There are eight possible directions for the grid - four rotated and four rotated + flipped
+    # Calculate all eight and then see which one lines up with the known coordinates
+    reorientation_functions(size)
+    |> Enum.map(fn func ->
+      Enum.reduce(grid, Map.new(), fn {coord, id}, acc -> Map.put(acc, id, func.(coord)) end)
+    end)
+    |> Enum.find_value(fn inverted_grid -> verify(inverted_grid, known, wanted) end)
+  end
+
+  def reorientation_functions(size) do
+    [
+      & &1,
+      fn {row, col} -> {col, row} end,
+      fn {row, col} -> {col, size - row + 1} end,
+      fn {row, col} -> {row, size - col + 1} end,
+      fn {row, col} -> {size - row + 1, size - col + 1} end,
+      fn {row, col} -> {size - col + 1, size - row + 1} end,
+      fn {row, col} -> {size - row + 1, col} end,
+      fn {row, col} -> {size - col + 1, row} end
+    ]
+  end
+
+  defp verify(grid, known, wanted) do
+    {known_row, known_col} = Map.fetch!(known, 1)
+    {actual_row, actual_col} = Map.fetch!(grid, 1)
+
+    row_offset = known_row - actual_row
+    col_offset = known_col - actual_col
+
+    matching? =
+      Enum.all?(known, fn {val, {known_row, known_col}} ->
+        {actual_row, actual_col} = Map.fetch!(grid, val)
+        known_row - actual_row == row_offset && known_col - actual_col == col_offset
+      end)
+
+    if matching? do
+      {wanted_row, wanted_col} = Map.fetch!(grid, wanted)
+      {wanted_row + row_offset, wanted_col + col_offset}
+    end
   end
 
   defp write_grid_value(state, {row, col}, _input, size)
@@ -104,5 +148,8 @@ defmodule Y2026.Day06 do
   end
 
   def part1_verify, do: input() |> parse_input() |> part1()
-  # def part2_verify, do: input() |> parse_input() |> part2()
+
+  def part2_verify do
+    input() |> parse_input() |> part2(%{1 => {47, 30}, 2 => {29, 59}, 3 => {56, 35}}, 2026)
+  end
 end
