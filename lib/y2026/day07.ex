@@ -12,9 +12,13 @@ defmodule Y2026.Day07 do
   # iex> Day07.part2("update or delete me")
   # "update or delete me"
   # """
-  # def part2(input) do
-  #   input
-  # end
+  #   def part2(input) do
+  #     known = known(input)
+  #     to_find = Map.keys(input) -- Map.keys(known)
+  #
+  #     {:done, _known, list} = fill_in_blanks(known, input, to_find, "X")
+  #     dbg(length(list))
+  #   end
 
   defp known(input) do
     Enum.reduce(input, Map.new(), fn
@@ -24,12 +28,15 @@ defmodule Y2026.Day07 do
   end
 
   defp fill_in_blanks(known, input, list, target) do
-    {item, position} = Enum.find_value(list, &solve(&1, Map.fetch!(input, &1), known))
+    case Enum.find_value(list, &solve(&1, Map.fetch!(input, &1), known)) do
+      {^target, position} ->
+        position
 
-    if item == target do
-      position
-    else
-      fill_in_blanks(Map.put(known, item, position), input, List.delete(list, item), target)
+      {item, position} ->
+        fill_in_blanks(Map.put(known, item, position), input, List.delete(list, item), target)
+
+      _ ->
+        {:done, known, list}
     end
   end
 
