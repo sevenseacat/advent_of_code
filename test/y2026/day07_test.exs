@@ -23,14 +23,14 @@ defmodule Y2026.Day07Test do
 
   test "parse_input/1" do
     result = %{
-      "A" => {:at, {10606, 13707}},
-      "B" => {:near, "A", {17, -161}},
-      "C" => {:near, "D", {-91, 60}},
-      "E" => {:at, {10379, 13888}},
-      "G" => {:near, "H", {0, 0}},
-      "SHOVEL" => {:between, "F", "C"},
-      "F" => {:at, {9960, 13817}},
-      "D" => {:between, "E", "B"}
+      "A" => [{:at, {10606, 13707}}],
+      "B" => [{:near, "A", {17, -161}}],
+      "C" => [{:near, "D", {-91, 60}}],
+      "E" => [{:at, {10379, 13888}}],
+      "G" => [{:near, "H", {0, 0}}],
+      "SHOVEL" => [{:between, "F", "C"}],
+      "F" => [{:at, {9960, 13817}}],
+      "D" => [{:between, "E", "B"}]
     }
 
     assert Day07.parse_input(@sample) == result

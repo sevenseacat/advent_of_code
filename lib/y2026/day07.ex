@@ -2,12 +2,7 @@ defmodule Y2026.Day07 do
   use Advent.Day, no: 07
 
   def part1(input) do
-    known =
-      Enum.reduce(input, Map.new(), fn
-        {loc, {:at, coord}}, acc -> Map.put(acc, loc, coord)
-        _, acc -> acc
-      end)
-
+    known = known(input)
     to_find = Map.keys(input) -- Map.keys(known)
 
     fill_in_blanks(known, input, to_find, "SHOVEL")
@@ -21,6 +16,13 @@ defmodule Y2026.Day07 do
   #   input
   # end
 
+  defp known(input) do
+    Enum.reduce(input, Map.new(), fn
+      {loc, [{:at, coord}]}, acc -> Map.put(acc, loc, coord)
+      _, acc -> acc
+    end)
+  end
+
   defp fill_in_blanks(known, input, list, target) do
     {item, position} = Enum.find_value(list, &solve(&1, Map.fetch!(input, &1), known))
 
@@ -31,23 +33,28 @@ defmodule Y2026.Day07 do
     end
   end
 
-  defp solve(item, rule, known) do
-    case rule do
-      {:between, one, two} ->
-        with {one_row, one_col} <- Map.get(known, one),
-             {two_row, two_col} <- Map.get(known, two) do
-          {item, {(one_row + two_row) / 2, (one_col + two_col) / 2}}
-        else
-          _ -> false
-        end
+  defp solve(item, rules, known) do
+    Enum.find_value(rules, fn rule ->
+      case rule do
+        {:at, value} ->
+          {item, value}
 
-      {:near, other, {offset_row, offset_col}} ->
-        with {other_row, other_col} <- Map.get(known, other) do
-          {item, {other_row + offset_row, other_col + offset_col}}
-        else
-          _ -> false
-        end
-    end
+        {:between, one, two} ->
+          with {one_row, one_col} <- Map.get(known, one),
+               {two_row, two_col} <- Map.get(known, two) do
+            {item, {(one_row + two_row) / 2, (one_col + two_col) / 2}}
+          else
+            _ -> false
+          end
+
+        {:near, other, {offset_row, offset_col}} ->
+          with {other_row, other_col} <- Map.get(known, other) do
+            {item, {other_row + offset_row, other_col + offset_col}}
+          else
+            _ -> false
+          end
+      end
+    end)
   end
 
   def parse_input(input) do
@@ -67,7 +74,7 @@ defmodule Y2026.Day07 do
           [coord, "from", other] -> {:near, other, to_coord.(coord)}
         end
 
-      Map.put(acc, location, rule)
+      Map.update(acc, location, [rule], &[rule | &1])
     end)
   end
 
