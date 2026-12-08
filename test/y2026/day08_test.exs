@@ -4,5 +4,5 @@ defmodule Y2026.Day08Test do
   doctest Day08
 
   test "verification, part 1", do: assert(Day08.part1_verify() == "gsqcjhtqgsjhtnct")
-  # test "verification, part 2", do: assert(Day08.part2_verify() == "update or delete me")
+  test "verification, part 2", do: assert(Day08.part2_verify() == "jcqtnsjhtncgsjhq")
 end
