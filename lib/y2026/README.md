@@ -2,7 +2,7 @@
 
 My Elixir solutions for [Advent of Code 2026](https://adventofcode.com/2026).
 
-<!-- stars 2026 start --><img src="https://img.shields.io/static/v1?label=2026&message=15%20stars&style=for-the-badge&color=orange" alt="15 stars" /><!-- stars 2026 end -->
+<!-- stars 2026 start --><img src="https://img.shields.io/static/v1?label=2026&message=16%20stars&style=for-the-badge&color=orange" alt="16 stars" /><!-- stars 2026 end -->
 
 ## Benchmarks
 
@@ -29,4 +29,5 @@ day 06, part 2        158.37        6.31 ms     ±7.39%        6.36 ms        7.
 day 07, part 1        203.96        4.90 ms     ±1.90%        4.88 ms        5.25 ms
 day 08, part 1      291.07 K        3.44 μs   ±379.73%        3.21 μs        9.21 μs
 day 08, part 2      194.14 K        5.15 μs   ±389.38%        4.92 μs        7.21 μs
+day 09, part 1          3.72      269.01 ms     ±3.02%      267.19 ms      290.42 ms
 ```
